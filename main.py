@@ -1,4 +1,6 @@
-# + **Personal Assistant using OpenAI GPT-3 model**
+# + **Personal Assistant using Gemini**
+
+import os
 
 import pyttsx3
 import openai
@@ -7,7 +9,14 @@ import speech_recognition as sr
 
 engine = pyttsx3.init()
 r = sr.Recognizer()
-openai.api_key = 'your_api_key'
+
+# Gemini through its OpenAI-compatible endpoint, so the code keeps the same SDK and
+# the same chat-completions call. The key comes from GEMINI_API_KEY, never from the file.
+MODEL = "gemini-flash-latest"
+client = openai.OpenAI(
+    api_key=os.environ.get("GEMINI_API_KEY", ""),
+    base_url="https://generativelanguage.googleapis.com/v1beta/openai/",
+)
 
 def text_to_speech(text):
     '''
@@ -47,19 +56,18 @@ def process_text_input():
     return text
 
 
-def process_input_with_gpt3(input_text):
-    response = openai.Completion.create(
-        engine='text-davinci-003',
-        prompt=input_text,# maximum number of tokens in the response.
-        max_tokens=100,
+def process_input_with_gemini(input_text):
+    response = client.chat.completions.create(
+        model=MODEL,                   # free-tier Gemini model behind the compatible endpoint
+        messages=[{'role': 'user', 'content': input_text}],
+        max_tokens=100,                # maximum number of tokens in the response.
         n=1,
-        stop=None,
         temperature=0.7
     )
-    return response.choices[0].text.strip()
+    return response.choices[0].message.content.strip()
 
 def main():
-    st.title("Speech Recognition with GPT-3")
+    st.title("Speech and Text Assistant with Gemini")
     
     input_method = st.selectbox("Select input method:", ("Speech (Microphone)", "Text"))
     if input_method == "Speech (Microphone)":
@@ -68,7 +76,7 @@ def main():
         input_text = process_text_input()
 
     if input_text:
-        output_text = process_input_with_gpt3(input_text)
+        output_text = process_input_with_gemini(input_text)
 
         st.subheader("Output:")
         st.write(output_text)
