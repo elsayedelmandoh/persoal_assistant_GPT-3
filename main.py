@@ -1,5 +1,7 @@
 # + **Personal Assistant using OpenAI GPT-3 model**
 
+import os
+
 import pyttsx3
 import openai
 import streamlit as st
@@ -7,7 +9,13 @@ import speech_recognition as sr
 
 engine = pyttsx3.init()
 r = sr.Recognizer()
-openai.api_key = 'your_api_key'
+
+# Gemini's OpenAI-compatible endpoint: same SDK and the same chat-completions call,
+# with the key supplied through GEMINI_API_KEY.
+client = openai.OpenAI(
+    api_key=os.environ.get("GEMINI_API_KEY", ""),
+    base_url="https://generativelanguage.googleapis.com/v1beta/openai/",
+)
 
 def text_to_speech(text):
     '''
@@ -48,15 +56,14 @@ def process_text_input():
 
 
 def process_input_with_gpt3(input_text):
-    response = openai.Completion.create(
-        engine='text-davinci-003',
-        prompt=input_text,# maximum number of tokens in the response.
-        max_tokens=100,
+    response = client.chat.completions.create(
+        model='gemini-flash-latest',   # free-tier Gemini model behind the compatible endpoint
+        messages=[{'role': 'user', 'content': input_text}],
+        max_tokens=100,                # maximum number of tokens in the response.
         n=1,
-        stop=None,
         temperature=0.7
     )
-    return response.choices[0].text.strip()
+    return response.choices[0].message.content.strip()
 
 def main():
     st.title("Speech Recognition with GPT-3")
