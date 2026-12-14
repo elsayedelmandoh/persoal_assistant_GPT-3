@@ -23,7 +23,7 @@ path needs a local microphone, so in a browser the assistant runs on text.
 
 ## How it works
 
-- **Model.** `gemini-flash-latest`, called through Gemini's OpenAI-compatible chat endpoint, so the code keeps the OpenAI SDK and the same chat-completions call. The key is read from the `GEMINI_API_KEY` environment variable, never from the file.
+- **Model.** `gemini-flash-latest`, called through Gemini's OpenAI-compatible chat endpoint, so the code keeps the OpenAI SDK and the same chat-completions call. The key is read from the `GEMINI_API_KEY` environment variable, never from the file. The client is built on the first question, not at import, so the module imports without a key and the app stops with a clear message telling you to set one when it is missing.
 - **Answers.** One user message per request, `max_tokens` 100, temperature 0.7. Answers are short by design.
 - **Speech in.** `speech_recognition` records from the default microphone and transcribes with Google's Web Speech API. This needs a microphone and PyAudio, so it works locally, not on a server.
 - **Speech out.** `pyttsx3` speaks the answer at rate 150.
@@ -35,6 +35,8 @@ pip install -r requirements.txt
 export GEMINI_API_KEY=your_key
 streamlit run main.py
 ```
+
+`GEMINI_API_KEY` is only needed to answer a question: `python -c "import main"` succeeds without it, and asking without it stops with a message naming the variable to set.
 
 A screen recording of the app answering a typed question: [docs/videos/personal-assistant-demo.mp4](docs/videos/personal-assistant-demo.mp4)
 

@@ -7,16 +7,42 @@ import openai
 import streamlit as st
 import speech_recognition as sr
 
-engine = pyttsx3.init()
 r = sr.Recognizer()
 
 # Gemini through its OpenAI-compatible endpoint, so the code keeps the same SDK and
 # the same chat-completions call. The key comes from GEMINI_API_KEY, never from the file.
 MODEL = "gemini-flash-latest"
-client = openai.OpenAI(
-    api_key=os.environ.get("GEMINI_API_KEY", ""),
-    base_url="https://generativelanguage.googleapis.com/v1beta/openai/",
-)
+BASE_URL = "https://generativelanguage.googleapis.com/v1beta/openai/"
+
+_client = None
+_engine = None
+
+
+def get_client():
+    '''
+    - Builds the Gemini client on first use, so importing this module needs no key.
+    - Stops with a clear message when the key is missing, instead of failing at import.
+    '''
+    global _client
+    if _client is None:
+        key = os.environ.get("GEMINI_API_KEY", "").strip()
+        if not key:
+            raise RuntimeError(
+                "GEMINI_API_KEY is not set. Set it before asking a question: "
+                "export GEMINI_API_KEY=your_key (a free key from aistudio.google.com), "
+                "then run the app again."
+            )
+        _client = openai.OpenAI(api_key=key, base_url=BASE_URL)
+    return _client
+
+
+def get_engine():
+    '''Builds the speech engine on first use, so importing this module needs no audio device.'''
+    global _engine
+    if _engine is None:
+        _engine = pyttsx3.init()
+    return _engine
+
 
 def text_to_speech(text):
     '''
@@ -24,6 +50,7 @@ def text_to_speech(text):
     - Takes a text input from function recognize_speech_from_microphone,
     - Converts text to speech using the 'pyttsx3'
     '''
+    engine = get_engine()
     engine.setProperty('rate', 150)
     engine.say(text)
     engine.runAndWait()
@@ -57,6 +84,7 @@ def process_text_input():
 
 
 def process_input_with_gemini(input_text):
+    client = get_client()
     response = client.chat.completions.create(
         model=MODEL,                   # free-tier Gemini model behind the compatible endpoint
         messages=[{'role': 'user', 'content': input_text}],
