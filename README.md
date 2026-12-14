@@ -1,5 +1,9 @@
 # Personal Assistant
 
+## Demo
+
+Also on YouTube: [personal-assistant-speech-text - personal assistant demo](https://youtu.be/eHFv6HdPW7Q).
+
 ## Table of Contents
 
 - [Overview](#overview)
