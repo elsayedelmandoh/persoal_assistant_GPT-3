@@ -21,6 +21,8 @@ OpenAI-compatible endpoint. It can take the question from a microphone through G
 speech recognition or from a text box, and it reads the reply back with pyttsx3. The speech
 path needs a local microphone, so in a browser the assistant runs on text.
 
+Hugging Face: [personal-assistant-speech-text](https://huggingface.co/spaces/elsayedelmandoh/personal-assistant-speech-text) - the Space behind the demo.
+
 ## How it works
 
 - **Model.** `gemini-flash-latest`, called through Gemini's OpenAI-compatible chat endpoint, so the code keeps the OpenAI SDK and the same chat-completions call. The key is read from the `GEMINI_API_KEY` environment variable, never from the file. The client is built on the first question, not at import, so the module imports without a key and the app stops with a clear message telling you to set one when it is missing.
